@@ -64,8 +64,8 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);b
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // 1) Bu iki satırı kendi Supabase bilgilerinle doldur
-const SUPABASE_URL='BURAYA_PROJE_URL';
-const SUPABASE_KEY='BURAYA_ANON_KEY';
+const SUPABASE_URL='https://kcktuctinchhkxaaknsa.supabase.co';
+const SUPABASE_KEY='sb_publishable_9hAtzaKU8j53hi6K7GNrkw_cEF3WHEx';
 const $=id=>document.getElementById(id);
 let sb,uid,books=[],doc,book,zoom=1,io,ratio=1.414,timer,chain=Promise.resolve(),busy=false;
 const open=src=>pdfjsLib.getDocument({...src,isEvalSupported:false}).promise;
