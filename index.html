@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitaplığım</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef1f0;--card:#fff;--ink:#14282a;--soft:#56696a;--line:#cfd8d6;--accent:#14605a;--on:#fff;--ribbon:#c2334d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c1d;--card:#182a2b;--ink:#e6eeec;--soft:#9db0ae;--line:#2d4444;--accent:#6cc2b6;--on:#0f1c1d;--ribbon:#e8667c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c1d;--card:#182a2b;--ink:#e6eeec;--soft:#9db0ae;--line:#2d4444;--accent:#6cc2b6;--on:#0f1c1d;--ribbon:#e8667c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main,#reader{max-width:900px;margin:0 auto;padding:20px 16px}
+h1{font:700 2rem Literata,Georgia,serif;margin:0}
+button,.btn{font:600 .95rem Figtree,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 14px;cursor:pointer}
+.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:24px 16px}
+.book{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cover{position:relative;padding:0;border:0;aspect-ratio:2/3;overflow:hidden;border-radius:3px 8px 8px 3px;border-left:5px solid var(--accent)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.rib{position:absolute;top:0;right:12px;width:22px;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
+.name{font:500 .95rem/1.3 Literata,Georgia,serif;overflow-wrap:anywhere}
+small{color:var(--soft)}
+.bar{height:5px;background:var(--line);border-radius:3px}.bar i{display:block;height:100%;background:var(--ribbon);border-radius:3px}
+.del{background:none;border:0;color:var(--soft);padding:2px 0;text-align:left;font-weight:400}
+#reader{display:none;padding-top:0}
+.tools{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;flex-wrap:wrap}
+#login input,input[type=number]{margin:4px 0;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=number]{width:70px}[hidden]{display:none!important}#wrap{overflow:auto}canvas{display:block;margin:0 auto;background:#fff}
+#msg{color:var(--soft)}
+#reader{position:fixed;inset:0;max-width:none;background:var(--bg);flex-direction:column;padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px)}
+#wrap{flex:1;position:relative;overscroll-behavior:contain;min-height:0}
+.pg{margin:0 auto 10px;background:#fff}
+select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#reader.full .tools{display:none}
+#exit{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));opacity:.75}
+</style>
+</head>
+<body>
+<main id="home">
+<header><h1>Kitaplığım</h1><label id="add" class="btn primary" hidden>PDF yükle<input id="file" type="file" accept="application/pdf" multiple hidden></label></header>
+<p id="msg" role="status"></p><form id="login" hidden><input id="mail" type="email" placeholder="E-posta" autocomplete="username" required> <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password" required> <button class="primary">Giriş yap</button></form>
+<div id="shelf"></div>
+</main>
+<section id="reader">
+<div class="tools">
+<button id="back">Kitaplık</button>
+<span><input id="page" type="number" min="1" aria-label="Sayfa numarası"> / <span id="total"></span></span>
+<span><button id="out" aria-label="Küçült">A−</button> <button id="in" aria-label="Büyüt">A+</button></span>
+<button id="full">Tam ekran</button>
+<label>Işık <input id="light" type="range" min="40" max="100"></label>
+<select id="mode" aria-label="Sayfa rengi"><option value="">Gündüz</option><option value="sepia(.6)">Sepya</option><option value="invert(.9) hue-rotate(180deg)">Gece</option></select>
+</div>
+<div id="wrap"><div id="pages"></div></div>
+<button id="exit" hidden>Tam ekrandan çık</button>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// 1) Bu iki satırı kendi Supabase bilgilerinle doldur
+const SUPABASE_URL='BURAYA_PROJE_URL';
+const SUPABASE_KEY='BURAYA_ANON_KEY';
+const $=id=>document.getElementById(id);
+let sb,uid,books=[],doc,book,zoom=1,io,ratio=1.414,timer,chain=Promise.resolve(),busy=false;
+const open=src=>pdfjsLib.getDocument({...src,isEvalSupported:false}).promise;
+const pct=b=>b.read?Math.round(b.page/b.total*100):0;
+const say=t=>$('msg').textContent=t;
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const files=()=>sb.storage.from('kitaplar');
+async function load(){
+  books=ok(await sb.from('books').select('*'));
+  shelf();say(books.length?'':'Henüz kitap yok. “PDF yükle” ile ilk kitabını ekle.');
+}
+
+function shelf(){
+  $('shelf').textContent='';
+  for(const b of [...books].sort((a,b)=>b.last-a.last)){
+    const el=document.createElement('div');el.className='book';
+    el.innerHTML='<button class="cover"><img alt=""><span class="rib"></span></button><div class="name"></div><div class="bar"><i></i></div><small></small><button class="del">Kitabı sil</button>';
+    const q=s=>el.querySelector(s),p=pct(b);
+    q('img').src=b.cover;q('.cover').setAttribute('aria-label',b.title+' kitabını aç');
+    q('.name').textContent=b.title;q('i').style.width=p+'%';
+    q('.rib').style.height=(18+p*.7)+'%';q('.rib').hidden=!b.read;
+    q('small').textContent=b.read?`%${p}, sayfa ${b.page} / ${b.total}`:`Başlanmadı, ${b.total} sayfa`;
+    q('.cover').onclick=()=>read(b);
+    let sure=false;
+    q('.del').onclick=async e=>{
+      if(!sure){sure=true;e.target.textContent='Silmek için tekrar dokun';return}
+      try{ok(await files().remove([b.path]));ok(await sb.from('books').delete().eq('id',b.id));await load()}catch(x){say('Silme tamamlanamadı, tekrar dene.')}
+    };
+    $('shelf').append(el);
+  }
+}
+async function add(data,title){
+  const d=await open({data:data.slice(0)});
+  const pg=await d.getPage(1),v=pg.getViewport({scale:300/pg.getViewport({scale:1}).width});
+  const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+  await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+  const path=uid+'/'+crypto.randomUUID()+'.pdf';
+  ok(await files().upload(path,new Blob([data],{type:'application/pdf'})));
+  ok(await sb.from('books').insert({title,total:d.numPages,path,cover:c.toDataURL('image/jpeg',.8),last:Date.now()}));
+  d.destroy();
+}
+$('file').onchange=async e=>{
+  const picked=[...e.target.files];e.target.value='';
+    const failed=[];
+  for(const f of picked){
+    if(f.size>50*1024*1024){failed.push(f.name+' (50 MB’tan büyük)');continue}
+    say(f.name+' yükleniyor…');
+    try{await add(await f.arrayBuffer(),f.name.replace(/\.pdf$/i,''))}catch(x){failed.push(f.name+' ('+(x.message||'açılamadı')+')')}
+  }
+  await load();
+  if(failed.length)say('Eklenemedi: '+failed.join(', '));
+};
+async function read(b){
+  if(busy)return;busy=true;say('Açılıyor…');
+  try{const f=ok(await files().download(b.path));doc=await open({data:await f.arrayBuffer()});b=ok(await sb.from('books').select('*').eq('id',b.id).single())}catch(x){say('Kitap açılamadı. Bağlantını kontrol edip tekrar dene.');busy=false;return}
+  busy=false;say('');
+  book={...b,read:true};zoom=1;
+  $('home').style.display='none';$('reader').style.display='flex';
+  $('total').textContent=book.total;
+  const v=(await doc.getPage(1)).getViewport({scale:1});ratio=v.height/v.width;layout();
+}
+function save(){
+  clearTimeout(timer);timer=null;
+  if(!book)return;
+  const {id,page,last}=book;
+  chain=chain.then(async()=>ok(await sb.from('books').update({page,last,read:true}).eq('id',id))).catch(()=>say('İlerleme kaydedilemedi.'));
+}
+function layout(){
+  io?.disconnect();$('pages').textContent='';
+  const w=$('wrap').clientWidth*zoom,start=book.page;
+  io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?draw(e.target,w):clear(e.target)),{root:$('wrap'),rootMargin:'800px 0px'});
+  for(let n=1;n<=book.total;n++){
+    const d=document.createElement('div');d.className='pg';d.dataset.n=n;
+    d.style.width=w+'px';d.style.height=w*ratio+'px';
+    $('pages').append(d);
+  }
+  go(start);[...$('pages').children].forEach(d=>io.observe(d));
+}
+function clear(d){d.dataset.on='';d.textContent=''}
+async function draw(d,w){
+  if(d.dataset.on||!doc)return;
+  const t=String(Math.random());d.dataset.on=t;
+  try{
+    const pg=await doc.getPage(+d.dataset.n);
+    const v=pg.getViewport({scale:w/pg.getViewport({scale:1}).width}),r=Math.min(devicePixelRatio||1,2,2500/w);
+    const c=document.createElement('canvas');c.width=v.width*r;c.height=v.height*r;c.style.width='100%';
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;
+    if(d.dataset.on===t){d.style.height='auto';d.replaceChildren(c)}
+  }catch(x){if(d.dataset.on===t)d.dataset.on=''}
+}
+function mark(p){
+  $('page').value=p;
+  if(p===book.page)return;
+  book.page=p;book.last=Date.now();
+  clearTimeout(timer);timer=setTimeout(save,800);
+}
+function go(n){
+  if(!doc)return;
+  const p=Math.min(Math.max(1,n|0),book.total),d=$('pages').children[p-1];
+  $('wrap').scrollTop=d.offsetTop;mark(p);
+}
+$('wrap').onscroll=()=>{
+  if(!doc)return;
+  const w=$('wrap'),y=w.scrollTop+w.clientHeight/3,l=$('pages').children;
+  let lo=0,hi=l.length-1;
+  while(lo<hi){const m=Math.ceil((lo+hi)/2);if(l[m].offsetTop<=y)lo=m;else hi=m-1}
+  mark(lo+1);
+};
+$('page').onchange=e=>go(+e.target.value);
+$('in').onclick=()=>{zoom=Math.min(3,zoom+.25);layout()};
+$('out').onclick=()=>{zoom=Math.max(.5,zoom-.25);layout()};
+function setFull(on){$('reader').classList.toggle('full',on);$('exit').hidden=!on}
+$('full').onclick=()=>{setFull(true);document.documentElement.requestFullscreen?.().catch(()=>{})};
+$('exit').onclick=()=>{setFull(false);if(document.fullscreenElement)document.exitFullscreen()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setFull(false)});
+function paint(){
+  const l=$('light').value,m=$('mode').value;
+  $('pages').style.filter=`brightness(${l}%) ${m}`;
+  try{localStorage.setItem('isik',l);localStorage.setItem('mod',m)}catch(x){}
+}
+try{$('light').value=localStorage.getItem('isik')||100;$('mode').value=localStorage.getItem('mod')||''}catch(x){}
+$('light').oninput=$('mode').onchange=paint;paint();
+$('back').onclick=()=>{save();io?.disconnect();doc.destroy();doc=book=null;$('pages').textContent='';$('reader').style.display='';chain.then(load);$('home').style.display=''};
+addEventListener('visibilitychange',()=>{if(document.hidden&&timer)save()});
+async function enter(user){
+  uid=user.id;$('login').hidden=true;$('add').hidden=false;say('Kitapların yükleniyor…');
+  try{await load()}catch(x){say('Kitaplar alınamadı: '+x.message)}
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault();
+  const {data,error}=await sb.auth.signInWithPassword({email:$('mail').value,password:$('pw').value});
+  if(error)say('Giriş yapılamadı: '+error.message);else enter(data.user);
+};
+(async()=>{
+  if(SUPABASE_URL.startsWith('BURAYA'))return say('Kurulum eksik: dosyadaki Supabase adresini ve anahtarını doldur.');
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data}=await sb.auth.getSession();
+  if(data.session)enter(data.session.user);else $('login').hidden=false;
+})();
+</script>
+</body>
+</html>
