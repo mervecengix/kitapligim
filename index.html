@@ -175,7 +175,7 @@ async function draw(d,w){
     const v=pg.getViewport({scale:w/pg.getViewport({scale:1}).width}),r=Math.min(devicePixelRatio||1,2,2500/w);
     const c=document.createElement('canvas');c.width=v.width*r;c.height=v.height*r;c.style.width='100%';
     await pg.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;
-    if(d.dataset.on===t){d.style.height='auto';d.replaceChildren(c)}
+    if(d.dataset.on===t)d.style.height=v.height+'px';d.replaceChildren(c)}
   }catch(x){if(d.dataset.on===t)d.dataset.on=''}
 }
 function mark(p){
