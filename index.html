@@ -37,12 +37,14 @@ input[type=number]{width:70px}[hidden]{display:none!important}#wrap{overflow:aut
 select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 #reader.full .tools{display:none}
 #exit{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));opacity:.75}
+#ups{margin-bottom:16px}#ups div{margin-bottom:8px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <main id="home">
 <header><h1>Kitaplığım</h1><label id="add" class="btn primary" hidden>PDF yükle<input id="file" type="file" accept="application/pdf" multiple hidden></label></header>
 <p id="msg" role="status"></p><form id="login" hidden><input id="mail" type="email" placeholder="E-posta" autocomplete="username" required> <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password" required> <button class="primary">Giriş yap</button></form>
+<div id="ups"></div>
 <div id="shelf"></div>
 </main>
 <section id="reader">
@@ -62,8 +64,8 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);b
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // 1) Bu iki satırı kendi Supabase bilgilerinle doldur
-const SUPABASE_URL='https://kcktuctinchhkxaaknsa.supabase.co';
-const SUPABASE_KEY='sb_publishable_9hAtzaKU8j53hi6K7GNrkw_cEF3WHEx';
+const SUPABASE_URL='BURAYA_PROJE_URL';
+const SUPABASE_KEY='BURAYA_ANON_KEY';
 const $=id=>document.getElementById(id);
 let sb,uid,books=[],doc,book,zoom=1,io,ratio=1.414,timer,chain=Promise.resolve(),busy=false;
 const open=src=>pdfjsLib.getDocument({...src,isEvalSupported:false}).promise;
@@ -95,26 +97,48 @@ function shelf(){
     $('shelf').append(el);
   }
 }
-async function add(data,title){
+async function upload(path,blob,onp){
+  const {data}=await sb.auth.getSession();
+  await new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();
+    x.open('POST',SUPABASE_URL.replace(/\/$/,'')+'/storage/v1/object/kitaplar/'+path);
+    x.setRequestHeader('Authorization','Bearer '+data.session.access_token);
+    x.setRequestHeader('apikey',SUPABASE_KEY);
+    x.setRequestHeader('Content-Type','application/pdf');
+    x.upload.onprogress=e=>{if(e.lengthComputable)onp(Math.floor(e.loaded/e.total*100))};
+    x.onload=()=>x.status<300?res():rej(new Error('yükleme hatası '+x.status));
+    x.onerror=()=>rej(new Error('bağlantı koptu'));
+    x.send(blob);
+  });
+}
+async function add(data,title,onp){
   const d=await open({data:data.slice(0)});
   const pg=await d.getPage(1),v=pg.getViewport({scale:300/pg.getViewport({scale:1}).width});
   const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
   await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
   const path=uid+'/'+crypto.randomUUID()+'.pdf';
-  ok(await files().upload(path,new Blob([data],{type:'application/pdf'})));
+  await upload(path,new Blob([data],{type:'application/pdf'}),onp);
   ok(await sb.from('books').insert({title,total:d.numPages,path,cover:c.toDataURL('image/jpeg',.8),last:Date.now()}));
   d.destroy();
 }
 $('file').onchange=async e=>{
   const picked=[...e.target.files];e.target.value='';
-    const failed=[];
-  for(const f of picked){
-    if(f.size>50*1024*1024){failed.push(f.name+' (50 MB’tan büyük)');continue}
-    say(`${picked.indexOf(f)+1}/${picked.length}: ${f.name} (${(f.size/1048576).toFixed(1)} MB) yükleniyor…`);
-    try{await add(await f.arrayBuffer(),f.name.replace(/\.pdf$/i,''))}catch(x){failed.push(f.name+' ('+(x.message||'açılamadı')+')')}
+    const rows=picked.map(f=>{
+    const el=document.createElement('div');
+    el.innerHTML='<span></span><div class="bar"><i></i></div>';
+    const set=(t,p)=>{el.querySelector('span').textContent=f.name+': '+t;if(p!==undefined)el.querySelector('i').style.width=p+'%'};
+    set('sırada',0);$('ups').append(el);
+    return {f,el,set};
+  });
+  say('');
+  for(const {f,el,set} of rows){
+    if(f.size>50*1024*1024){set('eklenemedi, 50 MB’tan büyük');continue}
+    try{
+      set('hazırlanıyor…');
+      await add(await f.arrayBuffer(),f.name.replace(/\.pdf$/i,''),p=>set(p<100?'%'+p+' yüklendi':'kaydediliyor…',p));
+      el.remove();await load();
+    }catch(x){set('eklenemedi: '+(x.message||'dosya açılamadı'))}
   }
-  await load();
-  if(failed.length)say('Eklenemedi: '+failed.join(', '));
 };
 async function read(b){
   if(busy)return;busy=true;say('Açılıyor…');
