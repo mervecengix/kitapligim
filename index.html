@@ -110,7 +110,7 @@ $('file').onchange=async e=>{
     const failed=[];
   for(const f of picked){
     if(f.size>50*1024*1024){failed.push(f.name+' (50 MB’tan büyük)');continue}
-    say(f.name+' yükleniyor…');
+    say(`${picked.indexOf(f)+1}/${picked.length}: ${f.name} (${(f.size/1048576).toFixed(1)} MB) yükleniyor…`);
     try{await add(await f.arrayBuffer(),f.name.replace(/\.pdf$/i,''))}catch(x){failed.push(f.name+' ('+(x.message||'açılamadı')+')')}
   }
   await load();
