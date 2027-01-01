@@ -477,7 +477,13 @@ function speak(){
   const u=me.u=new SpeechSynthesisUtterance(s.text),v=voice(s.lang);
   u.lang=v?.lang.replace('_','-')||(s.lang==='tr'?'tr-TR':'en-US');if(v)u.voice=v;
   u.rate=+$('rate').value;
-  u.onend=()=>{if(L===me&&me.u===u)move(1)};
+  // Bazı tarayıcılar hiç ses çıkarmadan "bitti" der; o zaman sayfaları boşuna çevirme
+  const t0=performance.now();
+  u.onend=()=>{
+    if(L!==me||me.u!==u)return;
+    if(s.text.length>20&&performance.now()-t0<s.text.length*4)return pause('Bu pencerede ses çıkmıyor. Sayfayı Chrome’da, Edge’de ya da telefonunda aç.');
+    move(1);
+  };
   u.onerror=e=>{if(L===me&&me.u===u)pause(e.error==='interrupted'||e.error==='canceled'?'':'Ses başlatılamadı. Oku düğmesine yeniden dokun ya da başka bir ses seç.')};
   tts.speak(u);
 }
