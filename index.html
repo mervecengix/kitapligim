@@ -228,5 +228,71 @@ $('login').onsubmit=async e=>{
   if(data.session)enter(data.session.user);else $('login').hidden=false;
 })();
 </script>
+  
+<style>
+#pages .pg.txt{width:auto;height:auto;max-width:720px;color:#14282a;padding:20px 18px 80px;line-height:1.7;font-family:Literata,Georgia,serif;overflow-wrap:break-word}
+.txt p{margin:0 0 1em}
+.txt nav{display:flex;justify-content:space-between;font-size:16px}
+</style>
+<script>
+let textMode=true,size=20;
+try{size=+localStorage.getItem('punto')||20;textMode=localStorage.getItem('gorunum')!=='sayfa'}catch(x){}
+const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}};
+const viewBtn=document.createElement('button');
+$('full').before(viewBtn);
+
+// PDF'teki satırları paragraflara birleştirir
+async function paragraphs(n){
+  const {items}=await (await doc.getPage(n)).getTextContent();
+  const out=[];let t='',y=null;
+  for(const i of items){
+    if(i.str.trim()){
+      // satır arası büyükse yeni paragraf
+      if(y!==null&&Math.abs(y-i.transform[5])>(i.height||10)*1.8&&t.trim()){out.push(t.trim());t=''}
+      y=i.transform[5];
+    }
+    t+=i.str;
+    if(i.hasEOL)t=/\p{L}-$/u.test(t)?t.slice(0,-1):t+' ';
+  }
+  if(t.trim())out.push(t.trim());
+  return out;
+}
+async function showText(n){
+  const p=Math.min(Math.max(1,n|0),book.total),d=doc,box=document.createElement('div');
+  box.className='pg txt';box.style.fontSize=size+'px';
+  $('pages').replaceChildren(box);$('wrap').scrollTop=0;mark(p);
+  let list;
+  try{list=await paragraphs(p)}catch(x){list=['Bu sayfanın yazısı okunamadı.']}
+  if(doc!==d||!box.isConnected)return;
+  if(!list.length)list=['Bu sayfada okunabilir yazı yok (resim ya da taranmış sayfa olabilir). “Sayfa görünümü” ile aslına bakabilirsin.'];
+  for(const t of list){const e=document.createElement('p');e.textContent=t;box.append(e)}
+  const nav=document.createElement('nav');
+  for(const [label,to] of [['Önceki sayfa',p-1],['Sonraki sayfa',p+1]]){
+    const b=document.createElement('button');b.textContent=label;b.disabled=to<1||to>book.total;b.onclick=()=>showText(to);nav.append(b);
+  }
+  box.append(nav);
+}
+
+const pageLayout=layout,pageGo=go,pageScroll=$('wrap').onscroll;
+layout=function(){
+  viewBtn.textContent=textMode?'Sayfa görünümü':'Yazı görünümü';
+  if(!textMode)return pageLayout();
+  io?.disconnect();showText(book.page);
+};
+go=function(n){
+  if(!doc)return;
+  textMode?showText(n):pageGo(n);
+};
+$('wrap').onscroll=()=>{if(!textMode)pageScroll()};
+function scale(step){
+  if(!doc)return;
+  if(!textMode){zoom=Math.min(3,Math.max(.5,zoom+step*.25));return layout()}
+  size=Math.min(40,Math.max(14,size+step*2));keep('punto',size);
+  const box=$('pages').firstChild;if(box)box.style.fontSize=size+'px';
+}
+$('in').onclick=()=>scale(1);
+$('out').onclick=()=>scale(-1);
+viewBtn.onclick=()=>{if(!doc)return;textMode=!textMode;keep('gorunum',textMode?'yazi':'sayfa');layout()};
+</script>
 </body>
 </html>
