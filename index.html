@@ -89,12 +89,25 @@ canvas{display:block;width:100%;height:100%}
 .txt h3{margin:1.4em 0 .5em;font-size:1.25em;line-height:1.3}.txt h3:first-child{margin-top:0}
 .txt nav{display:flex;justify-content:space-between;gap:12px;margin-top:40px}
 .txt nav button{background:none;color:inherit;border-color:currentColor}
+/* Sesli okuma çubuğu */
+#listen{background:var(--card);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+#listen>div{display:flex;align-items:center;justify-content:center;gap:6px}
+#listen button{padding:0;width:44px;flex:none;border-color:transparent;background:none}
+#listen button:hover{background:var(--hover)}
+#listen #play,#listen #play:hover{background:var(--accent);color:var(--on);border-radius:50%}
+#listen select{font:500 1rem Figtree,system-ui,sans-serif;min-height:44px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 6px}
+#rate{flex:none}#voice{flex:0 1 220px}
+#note{margin:0 auto 8px;max-width:38em;text-align:center}#note:empty{display:none}
+.txt .now{background:rgb(255 190 50/.45);border-radius:3px;box-shadow:0 0 0 2px rgb(255 190 50/.45)}
+.hearing .txt [data-k]{cursor:pointer}
+#reader.full.hearing #exit{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #reader.full .tools,#reader.full #prog{display:none}
 #exit{position:absolute;z-index:2;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:0;opacity:.7}
 #exit:hover,#exit:focus-visible{opacity:1}
 #exit svg,#full svg{width:22px;height:22px}
-@media(max-width:900px){#back span,#lookBtn span{display:none}}
+@media(max-width:900px){#back span,#lookBtn span,#hear span{display:none}}
 @media(max-width:700px){#title,#prev,#next,#pct{display:none}.tools{justify-content:space-between;gap:2px;padding:6px}.tools button{padding:0;min-width:42px}#page{width:3.4em}#wrap{padding:0}#shelf{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:30px 20px}.ledge::before{left:-20px;right:-20px}#now{gap:18px}#now>div{padding-bottom:20px}}
+@media(max-width:400px){.tools{gap:0;padding:6px 2px}.tools button{min-width:40px}#page{width:3em;margin-right:4px}#listen{padding-left:6px;padding-right:6px}#listen>div{gap:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -117,6 +130,7 @@ canvas{display:block;width:100%;height:100%}
 <div id="title"></div>
 <div class="grp"><button id="prev" aria-label="Önceki sayfa" title="Önceki sayfa (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5"/></svg></button><input id="page" type="number" min="1" aria-label="Sayfa numarası"><span>/ <span id="total"></span></span><button id="next" aria-label="Sonraki sayfa" title="Sonraki sayfa (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button></div>
 <div class="grp"><button id="out" aria-label="Küçült" title="Küçült (Ctrl ve −)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="pct" title="Normal boyuta dön (Ctrl ve 0)"></button><button id="in" aria-label="Büyüt" title="Büyüt (Ctrl ve +)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<button id="hear" aria-label="Sesli oku" aria-expanded="false" aria-controls="listen" title="Sesli oku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>Dinle</span></button>
 <button id="lookBtn" aria-label="Görünüm" aria-expanded="false" aria-controls="look" title="Görünüm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Görünüm</span></button>
 <button id="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 <div id="look" hidden>
@@ -127,6 +141,17 @@ canvas{display:block;width:100%;height:100%}
 </div>
 <div id="prog"><i></i></div>
 <div id="wrap" tabindex="0" aria-label="Kitap sayfaları"><div id="pages"></div></div>
+<div id="listen" role="group" aria-label="Sesli okuma" hidden>
+<p id="note" role="status"></p>
+<div>
+<button id="sPrev" aria-label="Önceki cümle" title="Önceki cümle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-8 6 8 6zM6 6v12"/></svg></button>
+<button id="play"></button>
+<button id="sNext" aria-label="Sonraki cümle" title="Sonraki cümle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8 6-8 6zM18 6v12"/></svg></button>
+<select id="rate" aria-label="Okuma hızı" title="Okuma hızı"><option value="0.6">0,6×</option><option value="0.8">0,8×</option><option value="1" selected>1×</option><option value="1.2">1,2×</option><option value="1.5">1,5×</option></select>
+<select id="voice" aria-label="Okuyan ses" title="Okuyan ses"></select>
+<button id="sStop" aria-label="Sesli okumayı kapat" title="Sesli okumayı kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+</div>
 <button id="exit" aria-label="Tam ekrandan çık" title="Tam ekrandan çık" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -289,7 +314,7 @@ function go(n){
   if(!doc)return;
   if(textMode)return showText(n);
   const p=clamp(n|0,1,book.total);
-  $('wrap').scrollTop=$('pages').children[p-1].offsetTop;mark(p);
+  $('wrap').scrollTop=$('pages').children[p-1].offsetTop;mark(p);follow(p);
 }
 $('wrap').onscroll=()=>{
   if(!doc||textMode)return;
@@ -340,18 +365,175 @@ async function paragraphs(n){
 async function showText(n){
   const p=clamp(n|0,1,book.total),d=doc,box=document.createElement('div');
   box.className='pg txt';box.style.fontSize=size+'px';
-  $('pages').replaceChildren(box);$('wrap').scrollTop=0;mark(p);
+  $('pages').replaceChildren(box);$('wrap').scrollTop=0;mark(p);follow(p);
   let list;
   try{list=await paragraphs(p)}catch(x){list=[{text:'Bu sayfanın yazısı okunamadı.'}]}
   if(doc!==d||!box.isConnected)return;
   if(!list.length)list=[{text:'Bu sayfada okunabilir yazı yok (resim ya da taranmış sayfa olabilir). “Görünüm” düğmesinden “Sayfa”yı seçerek aslına bakabilirsin.'}];
-  for(const b of list){const e=document.createElement(b.head?'h3':'p');e.textContent=b.text;box.append(e)}
+  list.forEach((b,i)=>{
+    const e=document.createElement(b.head?'h3':'p');
+    sentences(b.text).forEach((t,j)=>{const s=document.createElement('span');s.dataset.k=i+'-'+j;s.textContent=t;e.append(s)});
+    box.append(e);
+  });
   const nav=document.createElement('nav');
   for(const [label,to] of [['Önceki sayfa',p-1],['Sonraki sayfa',p+1]]){
     const b=document.createElement('button');b.textContent=label;b.disabled=to<1||to>book.total;b.onclick=()=>{showText(to);$('wrap').focus({preventScroll:true})};nav.append(b);
   }
   box.append(nav);
+  glow();
 }
+
+/* ---------- Sesli okuma ---------- */
+// Cihazın kendi sesleriyle okur; anahtar istemez.
+// L: okunan sayfa, o sayfanın cümleleri (queue) ve sıradaki cümle (i). Sayfa değişince yeni bir L kurulur.
+const tts=window.speechSynthesis;
+let L=null,awake=null;
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+try{$('rate').value=localStorage.getItem('hiz')||'1';if(!$('rate').value)$('rate').value='1'}catch(x){}
+
+// Parçalar birleşince metnin aynısını verir. Uzun cümleler bölünür, çünkü bazı tarayıcılar uzun okumayı yarıda keser.
+function sentences(text){
+  const all=window.Intl?.Segmenter?[...new Intl.Segmenter('tr',{granularity:'sentence'}).segment(text)].map(x=>x.segment):text.match(/[^.!?…]+[.!?…]*["”’)]*\s*|[.!?…]+\s*/g)||[text];
+  const out=[];
+  for(let s of all){
+    if(out.length&&!/\p{L}/u.test(s)){out[out.length-1]+=s;continue}
+    while(s.length>220){
+      let c=Math.max(s.lastIndexOf(', ',200),s.lastIndexOf('; ',200));
+      if(c<80)c=s.lastIndexOf(' ',200);
+      if(c<1)c=199;
+      out.push(s.slice(0,c+1));s=s.slice(c+1);
+    }
+    out.push(s);
+  }
+  return out;
+}
+const TR=new Set('ve bir bu da de için ile çok ne ama gibi daha o var yok değil olarak sonra kadar ben sen her mi mı ki diye şey'.split(' '));
+const EN=new Set('the and of to a in is was that it he she you for with his her on at are not this they but have had from my your what i'.split(' '));
+// Metin Türkçe mi İngilizce mi; aradaki fark "sure"dan azsa karar vermez
+function lang(t,sure){
+  let d=0;
+  for(const w of t.toLocaleLowerCase('tr').match(/\p{L}+/gu)||[])d+=(TR.has(w)||/[ğşı]/.test(w)&&!EN.has(w.replace(/ı/g,'i')))-EN.has(w.replace(/ı/g,'i'));
+  return d>=sure?'tr':d<=-sure?'en':'';
+}
+// Her sayfada tekrarlanan kitap ya da bölüm adını ve sayfa numarasını okumaz
+async function script(n){
+  const same=t=>t.length<80?t.replace(/[^\p{L}]/gu,'').toLowerCase():'',seen=new Set();
+  const list=await paragraphs(n);
+  for(const k of [n-1,n-2])if(k>0&&list.length){const l=await paragraphs(k);if(l.length){seen.add(same(l[0].text));seen.add(same(l[l.length-1].text))}}
+  const page=lang(list.map(b=>b.text).join(' '),1)||L?.lang||'tr',q=[];
+  list.forEach((b,i)=>{
+    if(!/\p{L}/u.test(b.text)||((i===0||i===list.length-1)&&same(b.text)&&seen.has(same(b.text))))return;
+    const l=lang(b.text,2)||page;
+    sentences(b.text).forEach((t,j)=>{if(/[\p{L}\d]/u.test(t))q.push({k:i+'-'+j,text:t.replace(/\u00AD/g,'').trim(),lang:l})});
+  });
+  return q;
+}
+
+const voices=l=>(tts?.getVoices()||[]).filter(v=>v.lang.toLowerCase().startsWith(l)&&!/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Fred|Good News|Jester|Junior|Kathy|Organ|Ralph|Superstar|Trinoids|Whisper|Zarvox)\b/.test(v.name));
+function voice(l){
+  let id='';try{id=localStorage.getItem('ses-'+l)||''}catch(x){}
+  const all=voices(l);
+  return all.find(v=>v.voiceURI===id)||all.find(v=>/natural|premium|enhanced|google/i.test(v.name))||(l==='tr'?all[0]:null);
+}
+let shown='';
+function fillVoices(l){
+  const all=voices(l),sig=l+all.map(v=>v.voiceURI);
+  if(sig===shown)return;shown=sig;
+  let id='';try{id=localStorage.getItem('ses-'+l)||''}catch(x){}
+  const o=(t,v)=>{const e=document.createElement('option');e.textContent=t;e.value=v;return e};
+  $('voice').replaceChildren(o(l==='tr'?'Türkçe ses':'İngilizce ses',''),...all.map(v=>o(v.name.replace(/^Microsoft |\s*\(.*$| Online| - .*$/g,''),v.voiceURI)));
+  $('voice').value=all.some(v=>v.voiceURI===id)?id:'';
+}
+tts?.addEventListener?.('voiceschanged',()=>{if(L?.lang)fillVoices(L.lang)});
+
+const note=t=>$('note').textContent=t;
+function bar(){
+  const on=!!L?.on;
+  $('listen').hidden=!L;$('reader').classList.toggle('hearing',!!L);$('hear').setAttribute('aria-expanded',!!L);
+  $('play').innerHTML=on?PAUSE:PLAY;$('play').title=on?'Duraklat':'Oku';$('play').setAttribute('aria-label',on?'Duraklat':'Oku');
+  // okurken telefonun ekranı kapanmasın, kapanınca ses de kesiliyor
+  if(on&&!awake&&navigator.wakeLock&&!document.hidden){
+    const w=awake=navigator.wakeLock.request('screen').catch(()=>null);
+    w.then(x=>{if(!x){if(awake===w)awake=null}else x.addEventListener('release',()=>{if(awake===w)awake=null})});
+  }
+  if(!on&&awake){const w=awake;awake=null;w.then(x=>x?.release())}
+}
+addEventListener('visibilitychange',()=>{if(!document.hidden&&L)bar()});
+// Okunan cümleyi işaretler, ekranın dışında kaldıysa oraya kaydırır
+function glow(){
+  document.querySelector('#pages .now')?.classList.remove('now');
+  const s=L?.queue[L.i],e=s&&textMode&&book.page===L.page&&document.querySelector(`#pages [data-k="${s.k}"]`);
+  if(!e)return;
+  e.classList.add('now');
+  const a=e.getBoundingClientRect(),w=$('wrap').getBoundingClientRect();
+  if(a.top<w.top+8||a.bottom>w.bottom-24)$('wrap').scrollBy({top:a.top-w.top-w.height/4,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function hush(){if(L)L.u=null;tts.cancel()}
+function pause(t=''){hush();L.on=false;note(t);bar()}
+function speak(){
+  const me=L,s=me.queue[me.i];
+  hush();me.on=true;me.lang=s.lang;note('');bar();glow();fillVoices(s.lang);
+  if(tts.getVoices().length&&!voices(s.lang).length)return pause(s.lang==='tr'?'Bu tarayıcıda Türkçe ses yok. Microsoft Edge’de ya da telefonunda dene.':'Bu tarayıcıda İngilizce ses yok. Başka bir tarayıcıda ya da telefonunda dene.');
+  const u=me.u=new SpeechSynthesisUtterance(s.text),v=voice(s.lang);
+  u.lang=v?.lang.replace('_','-')||(s.lang==='tr'?'tr-TR':'en-US');if(v)u.voice=v;
+  u.rate=+$('rate').value;
+  u.onend=()=>{if(L===me&&me.u===u)move(1)};
+  u.onerror=e=>{if(L===me&&me.u===u)pause(e.error==='interrupted'||e.error==='canceled'?'':'Ses başlatılamadı. Oku düğmesine yeniden dokun ya da başka bir ses seç.')};
+  tts.speak(u);
+}
+// Cümle cümle ilerler; sayfa bitince sonraki sayfaya geçer
+function move(d){
+  if(!L?.queue.length)return;
+  const i=L.i+d,at=L.page;
+  if(i<0&&at<2)return;
+  if(i>=0&&i<L.queue.length){L.i=i;if(L.on)speak();else glow();return}
+  if(i>0&&at>=book.total)return pause('Kitabın sonuna geldin.');
+  const to=at+(i<0?-1:1),here=book.page===at;
+  listen(to,L.on,{end:i<0,auto:i>0});
+  if(here)go(to);
+}
+async function listen(n,on,{end,from,auto}={}){
+  hush();
+  const me=L={page:n,queue:[],i:0,on,lang:L?.lang};
+  note('');bar();
+  let q=[],p=n;
+  // kapak gibi yazısız sayfaları atla
+  for(;p<=Math.min(book.total,n+15);p++){
+    try{q=await script(p)}catch(x){q=[]}
+    if(L!==me)return;
+    if(q.length||end)break;
+  }
+  if(!q.length)return pause(auto&&p>book.total?'Buradan sonra okunacak yazı yok.':'Burada okunacak yazı yok. Sayfalar taranmış resim olabilir, onları sesli okuyamıyorum.');
+  me.queue=q;
+  me.i=end?q.length-1:Math.max(0,q.findIndex(s=>s.k===from));
+  if(p!==n){me.page=p;if(book.page===n)go(p)}
+  if(me.on)speak();else{me.lang=q[me.i].lang;fillVoices(me.lang);glow()}
+}
+// Sen sayfa çevirince okuma da o sayfaya geçer
+function follow(p){if(L&&L.page!==p)listen(p,L.on)}
+function stopListen(){if(!L)return;hush();L=null;note('');bar();glow()}
+// iPhone sesi ancak dokunma anında başlatmaya izin verir; boş bir sesle izni al
+function unlock(){const u=new SpeechSynthesisUtterance(' ');u.volume=0;tts.speak(u)}
+function start(){
+  unlock();
+  const top=$('wrap').getBoundingClientRect().top;
+  const from=textMode&&$('wrap').scrollTop>0?[...document.querySelectorAll('#pages [data-k]')].find(e=>e.getBoundingClientRect().top>=top)?.dataset.k:undefined;
+  listen(book.page,true,{from});
+}
+if(!tts)$('hear').hidden=true;
+$('hear').onclick=()=>L?stopListen():start();
+$('sStop').onclick=()=>{stopListen();$('hear').focus()};
+$('play').onclick=()=>{if(L.on)pause();else if(L.queue.length)speak();else start()};
+$('sPrev').onclick=()=>move(-1);
+$('sNext').onclick=()=>move(1);
+$('rate').onchange=e=>{keep('hiz',e.target.value);if(L.on&&L.queue.length)speak()};
+$('voice').onchange=e=>{if(!L.lang)return;keep('ses-'+L.lang,e.target.value);if(L.on&&L.queue.length)speak()};
+// Dinlerken bir cümleye dokununca oradan okur
+$('pages').addEventListener('click',e=>{
+  const k=L&&L.page===book.page&&e.target.closest('[data-k]')?.dataset.k,i=k?L.queue.findIndex(s=>s.k===k):-1;
+  if(i>=0&&!String(getSelection())){L.i=i;speak()}
+});
+addEventListener('pagehide',()=>{if(L)pause()});
 
 /* ---------- Büyütme ve küçültme ---------- */
 function showPct(){$('pct').textContent='%'+Math.round((textMode?size/20:zoom)*100)}
@@ -450,7 +632,7 @@ function paint(){
 $('light').oninput=paint;
 $('modes').onclick=e=>{const k=e.target.dataset.k;if(k){mode=k;paint()}};
 paint();
-$('back').onclick=()=>{openLook(false);clearTimeout(sharpen);save();io?.disconnect();doc.destroy();doc=book=null;$('pages').textContent='';$('reader').style.display='';chain.then(load).catch(()=>say('Kitaplar yenilenemedi. Bağlantını kontrol et.'));$('home').style.display=''};
+$('back').onclick=()=>{stopListen();openLook(false);clearTimeout(sharpen);save();io?.disconnect();doc.destroy();doc=book=null;$('pages').textContent='';$('reader').style.display='';chain.then(load).catch(()=>say('Kitaplar yenilenemedi. Bağlantını kontrol et.'));$('home').style.display=''};
 addEventListener('visibilitychange',()=>{if(document.hidden&&timer)save()});
 
 /* ---------- Giriş ---------- */
