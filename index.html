@@ -232,6 +232,7 @@ $('login').onsubmit=async e=>{
 <style>
 #pages .pg.txt{width:auto;height:auto;max-width:720px;color:#14282a;padding:20px 18px 80px;line-height:1.7;font-family:Literata,Georgia,serif;overflow-wrap:break-word}
 .txt p{margin:0 0 1em}
+.txt h3{margin:1.4em 0 .5em;font-size:1.25em;line-height:1.3}
 .txt nav{display:flex;justify-content:space-between;font-size:16px}
 </style>
 <script>
@@ -241,20 +242,39 @@ const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}};
 const viewBtn=document.createElement('button');
 $('full').before(viewBtn);
 
-// PDF'teki satırları paragraflara birleştirir
+// PDF'teki satırları başlık ve paragraflara ayırır
 async function paragraphs(n){
   const {items}=await (await doc.getPage(n)).getTextContent();
-  const out=[];let t='',y=null;
+  const lines=[],fonts={},sizes={};let l=null;
   for(const i of items){
     if(i.str.trim()){
-      // satır arası büyükse yeni paragraf
-      if(y!==null&&Math.abs(y-i.transform[5])>(i.height||10)*1.8&&t.trim()){out.push(t.trim());t=''}
-      y=i.transform[5];
+      const x=i.transform[4],y=i.transform[5],h=i.height||10,k=Math.round(h),c=i.str.length;
+      fonts[i.fontName]=(fonts[i.fontName]||0)+c;sizes[k]=(sizes[k]||0)+c;
+      if(l&&Math.abs(l.y-y)>h*.5){lines.push(l);l=null}
+      if(!l)l={t:'',y,h,font:i.fontName,start:x,end:x};
+      // boşluğu PDF'in parçalarına göre değil, harfler arasındaki gerçek mesafeye göre koy
+      else if(x-l.end>h*.12&&!l.t.endsWith(' '))l.t+=' ';
+      l.t+=i.str;l.end=x+i.width;
     }
-    t+=i.str;
-    if(i.hasEOL)t=/\p{L}-$/u.test(t)?t.slice(0,-1):t+' ';
+    if(i.hasEOL&&l){lines.push(l);l=null}
   }
-  if(t.trim())out.push(t.trim());
+  if(l)lines.push(l);
+  const top=o=>Object.keys(o).sort((a,b)=>o[b]-o[a])[0];
+  const font=top(fonts),size0=+top(sizes),wide=Math.max(...lines.map(l=>l.end-l.start));
+  const out=[];let t='',prev=null;
+  const push=()=>{if(t.trim())out.push({text:t.trim()});t=''};
+  for(const l of lines){
+    const s=l.t.trim();
+    // başlık: kısa, noktasız ve yazı tipi ya da boyutu farklı satır
+    const head=s.length<60&&l.end-l.start<wide*.7&&!/[.,:;!?\-\u00AD]$/.test(s)&&/\p{L}/u.test(s)&&
+      (l.h>size0*1.12||l.font!==font||s===s.toLocaleUpperCase('tr'));
+    if(head){push();out.push({text:s,head:true});prev=null;continue}
+    if(prev&&Math.abs(prev.y-l.y)>l.h*1.8)push();
+    // satır sonunda bölünen kelimeyi birleştir
+    t+=/\p{L}[-\u00AD\u2010\u2011]$/u.test(s)?s.slice(0,-1):s+' ';
+    prev=l;
+  }
+  push();
   return out;
 }
 async function showText(n){
@@ -262,10 +282,10 @@ async function showText(n){
   box.className='pg txt';box.style.fontSize=size+'px';
   $('pages').replaceChildren(box);$('wrap').scrollTop=0;mark(p);
   let list;
-  try{list=await paragraphs(p)}catch(x){list=['Bu sayfanın yazısı okunamadı.']}
+  try{list=await paragraphs(p)}catch(x){list=[{text:'Bu sayfanın yazısı okunamadı.'}]}
   if(doc!==d||!box.isConnected)return;
-  if(!list.length)list=['Bu sayfada okunabilir yazı yok (resim ya da taranmış sayfa olabilir). “Sayfa görünümü” ile aslına bakabilirsin.'];
-  for(const t of list){const e=document.createElement('p');e.textContent=t;box.append(e)}
+  if(!list.length)list=[{text:'Bu sayfada okunabilir yazı yok (resim ya da taranmış sayfa olabilir). “Sayfa görünümü” ile aslına bakabilirsin.'}];
+  for(const b of list){const e=document.createElement(b.head?'h3':'p');e.textContent=b.text;box.append(e)}
   const nav=document.createElement('nav');
   for(const [label,to] of [['Önceki sayfa',p-1],['Sonraki sayfa',p+1]]){
     const b=document.createElement('button');b.textContent=label;b.disabled=to<1||to>book.total;b.onclick=()=>showText(to);nav.append(b);
