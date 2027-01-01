@@ -4,95 +4,182 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kitaplığım</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@400;500;700&family=Figtree:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#eef1f0;--card:#fff;--ink:#14282a;--soft:#56696a;--line:#cfd8d6;--accent:#14605a;--on:#fff;--ribbon:#c2334d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c1d;--card:#182a2b;--ink:#e6eeec;--soft:#9db0ae;--line:#2d4444;--accent:#6cc2b6;--on:#0f1c1d;--ribbon:#e8667c}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c1d;--card:#182a2b;--ink:#e6eeec;--soft:#9db0ae;--line:#2d4444;--accent:#6cc2b6;--on:#0f1c1d;--ribbon:#e8667c}
+:root{--bg:#fff;--card:#fff;--ink:#14282a;--soft:#56696a;--line:#d5dddb;--accent:#14605a;--on:#fff;--ribbon:#c2334d;--band:#0f4a45;--wood:#cfa06a;--wood2:#a87842;--hover:#edf3f1;--desk:#e3e9e7;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c1d;--card:#182a2b;--ink:#e6eeec;--soft:#9db0ae;--line:#2d4444;--accent:#6cc2b6;--on:#0f1c1d;--ribbon:#e8667c;--band:#0b3532;--wood:#8a6339;--wood2:#5f4223;--hover:#21383a;--desk:#0b1516}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c1d;--card:#182a2b;--ink:#e6eeec;--soft:#9db0ae;--line:#2d4444;--accent:#6cc2b6;--on:#0f1c1d;--ribbon:#e8667c;--band:#0b3532;--wood:#8a6339;--wood2:#5f4223;--hover:#21383a;--desk:#0b1516}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
-main,#reader{max-width:900px;margin:0 auto;padding:20px 16px}
-h1{font:700 2rem Literata,Georgia,serif;margin:0}
-button,.btn{font:600 .95rem Figtree,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 14px;cursor:pointer}
-.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:24px 16px}
-.book{display:flex;flex-direction:column;gap:6px;min-width:0}
-.cover{position:relative;padding:0;border:0;aspect-ratio:2/3;overflow:hidden;border-radius:3px 8px 8px 3px;border-left:5px solid var(--accent)}
+button,.btn{font:600 .95rem Figtree,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+button:hover{background:var(--hover)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible,.btn:focus-within{outline:3px solid var(--ribbon);outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.primary,.primary:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
+input{font:inherit}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ribbon);border-radius:3px}
+
+/* Kitaplık */
+.band{background:var(--band);color:#fff;padding:env(safe-area-inset-top,0px) 0 0}
+.in{max-width:1120px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
+h1{font:700 1.9rem/1.1 Literata,Georgia,serif;margin:0}
+.band .btn{background:#fff;color:#0f4a45;border-color:#fff}
+#now{display:flex;gap:28px;align-items:flex-end;padding:12px 0 0}
+#now img{width:clamp(112px,24vw,176px);aspect-ratio:2/3;object-fit:cover;border-radius:3px 8px 0 0;display:block;flex:none;box-shadow:0 0 30px rgb(0 0 0/.35)}
+#now>div{min-width:0;flex:1;max-width:520px;padding-bottom:28px}
+#now h2{font:500 clamp(1.25rem,3.4vw,2rem)/1.2 Literata,Georgia,serif;margin:0 0 6px;padding-bottom:.18em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#now p{margin:0 0 8px;color:#c9dedb}
+#now .bar{background:rgb(255 255 255/.22);margin-bottom:18px}#now .bar i{background:#ff8296}
+main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+main .in{padding-top:28px}
+#msg{color:var(--soft);margin:0}#msg:not(:empty){margin-bottom:20px}
+#login{display:grid;gap:12px;max-width:360px}
+#login input{padding:0 14px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+#ups div{overflow-wrap:anywhere}#ups>div{margin-bottom:16px}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:36px 28px;overflow-x:clip}
+.book{position:relative;min-width:0;display:flex;flex-direction:column}
+.cover{position:relative;display:block;width:100%;min-height:0;padding:0;border:0;aspect-ratio:2/3;overflow:hidden;border-radius:3px 7px 0 0;background:var(--line);box-shadow:0 0 14px rgb(0 0 0/.2);transition:transform .18s;transform-origin:bottom}
+.cover:hover{transform:scale(1.035)}
+.cover:focus-visible{outline-offset:-3px}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
-.rib{position:absolute;top:0;right:12px;width:22px;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
-.name{font:500 .95rem/1.3 Literata,Georgia,serif;overflow-wrap:anywhere}
-small{color:var(--soft)}
-.bar{height:5px;background:var(--line);border-radius:3px}.bar i{display:block;height:100%;background:var(--ribbon);border-radius:3px}
-.del{background:none;border:0;color:var(--soft);padding:2px 0;text-align:left;font-weight:400}
-#reader{display:none;padding-top:0}
-.tools{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;flex-wrap:wrap}
-#login input,input[type=number]{margin:4px 0;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-input[type=number]{width:70px}[hidden]{display:none!important}#wrap{overflow:auto}canvas{display:block;margin:0 auto;background:#fff}
-#msg{color:var(--soft)}
-#reader{position:fixed;inset:0;max-width:none;background:var(--bg);flex-direction:column;padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px)}
-#wrap{flex:1;position:relative;overscroll-behavior:contain;min-height:0}
-.pg{margin:0 auto 10px;background:#fff}
-select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-#reader.full .tools{display:none}
-#exit{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));opacity:.75}
-#ups{margin-bottom:16px}#ups div{margin-bottom:8px;overflow-wrap:anywhere}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0/.22),rgb(255 255 255/.18) 3%,rgb(0 0 0/.1) 6%,transparent 9%)}
+.rib{position:absolute;top:0;right:12px;width:20px;z-index:1;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
+/* raf tahtası: her kitabın altında uzar, son kitapta satırın sonuna kadar gider */
+.ledge{position:relative;height:12px;margin-bottom:12px}
+.ledge::before{content:"";position:absolute;top:0;bottom:0;left:-28px;right:-28px;background:linear-gradient(var(--wood) 62%,var(--wood2) 62%)}
+.book:last-child .ledge::before{right:-3000px}
+.name{font:500 1rem/1.35 Literata,Georgia,serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px}
+small{color:var(--soft);font-size:.85rem;line-height:1.35}
+.del{background:none;border:0;color:var(--soft);padding:0;min-width:40px;margin-right:-10px;flex:none}
+.del svg{width:18px;height:18px}
+.del.sure,.del.sure:hover{min-width:0;margin:0;background:none;text-decoration:underline;color:var(--ribbon);font-size:.85rem;text-align:right}
+
+/* Okuma ekranı */
+#reader{display:none;position:fixed;inset:0;background:var(--desk);color:var(--ink);flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#reader[data-mode=sepya]{color-scheme:light;--desk:#e4d5b7;--card:#f7eedb;--ink:#3b2f20;--soft:#75634a;--line:#d6c4a1;--hover:#ecdfc4;--accent:#14605a;--on:#fff;--ribbon:#b32f48}
+#reader[data-mode=gece]{color-scheme:dark;--desk:#0e0e0e;--card:#1c1c1c;--ink:#e2e2e0;--soft:#a3a3a0;--line:#383838;--hover:#2b2b2b;--accent:#6cc2b6;--on:#0f1c1d;--ribbon:#e8667c}
+.tools{position:relative;z-index:2;background:var(--card);display:flex;gap:8px;align-items:center;padding:8px 14px}
+.tools button{border-color:transparent;background:none;padding:0 10px;min-width:44px}
+.tools button:hover:not(:disabled),.tools button[aria-expanded=true]{background:var(--hover)}
+#title{flex:1;min-width:0;font:500 1rem Literata,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp{display:flex;align-items:center;white-space:nowrap}
+#page{width:4.2em;height:36px;text-align:center;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;margin-right:6px;appearance:textfield;-moz-appearance:textfield}
+#page::-webkit-inner-spin-button{display:none}
+#pct{min-width:60px;padding:0 4px;font-variant-numeric:tabular-nums}
+#prog{height:3px;background:var(--line);position:relative;z-index:1}#prog i{display:block;height:100%;width:0;background:var(--ribbon)}
+#look{position:absolute;right:14px;top:calc(100% + 8px);width:min(300px,calc(100vw - 28px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 12px 32px rgb(0 0 0/.25);display:grid;gap:8px}
+#look b{font-weight:600;font-size:.9rem}
+#look .seg{display:flex;gap:6px;margin-bottom:8px}
+#look .seg button{flex:1;border-color:var(--line);padding:0 6px}
+#look .seg button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#modes button{color:#14282a;background:#fff!important}#modes [data-k=sepya]{background:#f3e6ca!important;color:#3b2f20}#modes [data-k=gece]{background:#1c1c1c!important;color:#e2e2e0}
+#light{width:100%;height:32px;margin:0;accent-color:var(--accent)}
+#wrap{flex:1;position:relative;overflow:auto;overscroll-behavior:contain;min-height:0;padding:0 8px;outline:0}
+canvas{display:block;width:100%;height:100%}
+.pg{margin:0 auto 12px;background:#fff;width:var(--w);height:calc(var(--w)*var(--r,var(--ratio)))}
+#pages{padding-top:12px}
+#pages .pg.txt{width:auto;height:auto;max-width:38em;color:#14282a;padding:clamp(24px,5vw,64px) clamp(20px,6vw,72px) 40px;line-height:1.7;font-family:Literata,Georgia,serif;overflow-wrap:break-word;border-radius:4px}
+[data-mode=sepya] .pg,[data-mode=sepya] #pages .pg.txt{background:#f7eedb;color:#3b2f20}
+[data-mode=sepya] canvas{mix-blend-mode:multiply}
+.txt p{margin:0 0 1em}
+.txt h3{margin:1.4em 0 .5em;font-size:1.25em;line-height:1.3}.txt h3:first-child{margin-top:0}
+.txt nav{display:flex;justify-content:space-between;gap:12px;margin-top:40px}
+.txt nav button{background:none;color:inherit;border-color:currentColor}
+#reader.full .tools,#reader.full #prog{display:none}
+#exit{position:absolute;z-index:2;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:0;opacity:.7}
+#exit:hover,#exit:focus-visible{opacity:1}
+#exit svg,#full svg{width:22px;height:22px}
+@media(max-width:900px){#back span,#lookBtn span{display:none}}
+@media(max-width:700px){#title,#prev,#next,#pct{display:none}.tools{justify-content:space-between;gap:2px;padding:6px}.tools button{padding:0;min-width:42px}#page{width:3.4em}#wrap{padding:0}#shelf{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:30px 20px}.ledge::before{left:-20px;right:-20px}#now{gap:18px}#now>div{padding-bottom:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main id="home">
-<header><h1>Kitaplığım</h1><label id="add" class="btn primary" hidden>PDF yükle<input id="file" type="file" accept="application/pdf" multiple hidden></label></header>
-<p id="msg" role="status"></p><form id="login" hidden><input id="mail" type="email" placeholder="E-posta" autocomplete="username" required> <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password" required> <button class="primary">Giriş yap</button></form>
+<div id="home">
+<div class="band"><div class="in">
+<header><h1>Kitaplığım</h1><label id="add" class="btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>PDF yükle<input id="file" type="file" accept="application/pdf" multiple hidden></label></header>
+<section id="now" aria-label="Okumaya devam et" hidden><img id="nowImg" alt=""><div><h2 id="nowName"></h2><p id="nowInfo"></p><div class="bar"><i id="nowBar"></i></div><button id="nowGo" class="btn">Okumaya devam et</button></div></section>
+</div></div>
+<main><div class="in">
+<p id="msg" role="status"></p>
+<form id="login" hidden><input id="mail" type="email" placeholder="E-posta" aria-label="E-posta" autocomplete="username" required><input id="pw" type="password" placeholder="Şifre" aria-label="Şifre" autocomplete="current-password" required><button class="primary">Giriş yap</button></form>
 <div id="ups"></div>
 <div id="shelf"></div>
-</main>
+</div></main>
+</div>
 <section id="reader">
 <div class="tools">
-<button id="back">Kitaplık</button>
-<span><input id="page" type="number" min="1" aria-label="Sayfa numarası"> / <span id="total"></span></span>
-<span><button id="out" aria-label="Küçült">A−</button> <button id="in" aria-label="Büyüt">A+</button></span>
-<button id="full">Tam ekran</button>
-<label>Işık <input id="light" type="range" min="40" max="100"></label>
-<select id="mode" aria-label="Sayfa rengi"><option value="">Gündüz</option><option value="sepia(.6)">Sepya</option><option value="invert(.9) hue-rotate(180deg)">Gece</option></select>
+<button id="back" aria-label="Kitaplığa dön" title="Kitaplığa dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Kitaplık</span></button>
+<div id="title"></div>
+<div class="grp"><button id="prev" aria-label="Önceki sayfa" title="Önceki sayfa (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5"/></svg></button><input id="page" type="number" min="1" aria-label="Sayfa numarası"><span>/ <span id="total"></span></span><button id="next" aria-label="Sonraki sayfa" title="Sonraki sayfa (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button></div>
+<div class="grp"><button id="out" aria-label="Küçült" title="Küçült (Ctrl ve −)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="pct" title="Normal boyuta dön (Ctrl ve 0)"></button><button id="in" aria-label="Büyüt" title="Büyüt (Ctrl ve +)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<button id="lookBtn" aria-label="Görünüm" aria-expanded="false" aria-controls="look" title="Görünüm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Görünüm</span></button>
+<button id="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+<div id="look" hidden>
+<b>Kitap görünümü</b><div class="seg"><button id="asText">Yazı</button><button id="asPage">Sayfa</button></div>
+<b>Sayfa rengi</b><div class="seg" id="modes"><button data-k="gunduz">Gündüz</button><button data-k="sepya">Sepya</button><button data-k="gece">Gece</button></div>
+<b><label for="light">Işık</label></b><input id="light" type="range" min="40" max="100">
 </div>
-<div id="wrap"><div id="pages"></div></div>
-<button id="exit" hidden>Tam ekrandan çık</button>
+</div>
+<div id="prog"><i></i></div>
+<div id="wrap" tabindex="0" aria-label="Kitap sayfaları"><div id="pages"></div></div>
+<button id="exit" aria-label="Tam ekrandan çık" title="Tam ekrandan çık" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// 1) Bu iki satırı kendi Supabase bilgilerinle doldur
+// 1) Bu iki satır senin Supabase bilgilerin
 const SUPABASE_URL='https://kcktuctinchhkxaaknsa.supabase.co';
 const SUPABASE_KEY='sb_publishable_9hAtzaKU8j53hi6K7GNrkw_cEF3WHEx';
 const $=id=>document.getElementById(id);
-let sb,uid,books=[],doc,book,zoom=1,io,ratio=1.414,timer,chain=Promise.resolve(),busy=false;
+let sb,uid,books=[],doc,book,zoom=1,io,timer,chain=Promise.resolve(),busy=false;
+let textMode=true,size=20,pageW=0,sharpen;
+const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}};
+try{size=+localStorage.getItem('punto')||20;textMode=localStorage.getItem('gorunum')!=='sayfa'}catch(x){}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const open=src=>pdfjsLib.getDocument({...src,isEvalSupported:false}).promise;
 const pct=b=>b.read?Math.round(b.page/b.total*100):0;
 const say=t=>$('msg').textContent=t;
 const ok=r=>{if(r.error)throw r.error;return r.data};
 const files=()=>sb.storage.from('kitaplar');
+
+/* ---------- Kitaplık ---------- */
 async function load(){
   books=ok(await sb.from('books').select('*'));
   shelf();say(books.length?'':'Henüz kitap yok. “PDF yükle” ile ilk kitabını ekle.');
 }
-
+const BIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
 function shelf(){
   $('shelf').textContent='';
-  for(const b of [...books].sort((a,b)=>b.last-a.last)){
+  const sorted=[...books].sort((a,b)=>b.last-a.last);
+  const n=sorted.find(b=>b.read&&b.page<b.total);
+  $('now').hidden=!n;
+  if(n){
+    $('nowImg').src=n.cover;$('nowName').textContent=n.title;
+    $('nowInfo').textContent=`%${pct(n)}, sayfa ${n.page} / ${n.total}`;$('nowBar').style.width=pct(n)+'%';
+    $('nowGo').onclick=()=>read(n);
+  }
+  for(const b of sorted){
     const el=document.createElement('div');el.className='book';
-    el.innerHTML='<button class="cover"><img alt=""><span class="rib"></span></button><div class="name"></div><div class="bar"><i></i></div><small></small><button class="del">Kitabı sil</button>';
-    const q=s=>el.querySelector(s),p=pct(b);
+    el.innerHTML='<button class="cover"><img alt=""><span class="rib"></span></button><div class="ledge"></div><div class="name"></div><div class="bar"><i></i></div><div class="meta"><small></small><button class="del"></button></div>';
+    const q=s=>el.querySelector(s),p=pct(b),del=q('.del');
     q('img').src=b.cover;q('.cover').setAttribute('aria-label',b.title+' kitabını aç');
     q('.name').textContent=b.title;q('i').style.width=p+'%';
     q('.rib').style.height=(18+p*.7)+'%';q('.rib').hidden=!b.read;
     q('small').textContent=b.read?`%${p}, sayfa ${b.page} / ${b.total}`:`Başlanmadı, ${b.total} sayfa`;
     q('.cover').onclick=()=>read(b);
     let sure=false;
-    q('.del').onclick=async e=>{
-      if(!sure){sure=true;e.target.textContent='Silmek için tekrar dokun';return}
-      try{ok(await files().remove([b.path]));ok(await sb.from('books').delete().eq('id',b.id));await load()}catch(x){say('Silme tamamlanamadı, tekrar dene.')}
+    const calm=()=>{sure=false;del.className='del';del.innerHTML=BIN;del.title='Kitabı sil';del.setAttribute('aria-label',b.title+' kitabını sil');q('small').hidden=false};
+    calm();
+    del.onclick=async()=>{
+      if(!sure){sure=true;del.className='del sure';del.textContent='Silmek için tekrar dokun';del.removeAttribute('aria-label');q('small').hidden=true;setTimeout(()=>{if(sure)calm()},5000);return}
+      sure=false;del.disabled=true;
+      try{ok(await files().remove([b.path]));ok(await sb.from('books').delete().eq('id',b.id));await load()}catch(x){del.disabled=false;calm();say('Silme tamamlanamadı, tekrar dene.')}
     };
     $('shelf').append(el);
   }
@@ -123,7 +210,7 @@ async function add(data,title,onp){
 }
 $('file').onchange=async e=>{
   const picked=[...e.target.files];e.target.value='';
-    const rows=picked.map(f=>{
+  const rows=picked.map(f=>{
     const el=document.createElement('div');
     el.innerHTML='<span></span><div class="bar"><i></i></div>';
     const set=(t,p)=>{el.querySelector('span').textContent=f.name+': '+t;if(p!==undefined)el.querySelector('i').style.width=p+'%'};
@@ -140,14 +227,18 @@ $('file').onchange=async e=>{
     }catch(x){set('eklenemedi: '+(x.message||'dosya açılamadı'))}
   }
 };
+
+/* ---------- Okuma ---------- */
 async function read(b){
   if(busy)return;busy=true;say('Açılıyor…');
   try{const f=ok(await files().download(b.path));doc=await open({data:await f.arrayBuffer()});b=ok(await sb.from('books').select('*').eq('id',b.id).single())}catch(x){say('Kitap açılamadı. Bağlantını kontrol edip tekrar dene.');busy=false;return}
   busy=false;say('');
   book={...b,read:true};zoom=1;
   $('home').style.display='none';$('reader').style.display='flex';
-  $('total').textContent=book.total;
-  const v=(await doc.getPage(1)).getViewport({scale:1});ratio=v.height/v.width;layout();
+  $('total').textContent=book.total;$('title').textContent=book.title;
+  const v=(await doc.getPage(1)).getViewport({scale:1});
+  $('pages').style.setProperty('--ratio',v.height/v.width);
+  layout();$('wrap').focus({preventScroll:true});
 }
 function save(){
   clearTimeout(timer);timer=null;
@@ -155,92 +246,61 @@ function save(){
   const {id,page,last}=book;
   chain=chain.then(async()=>ok(await sb.from('books').update({page,last,read:true}).eq('id',id))).catch(()=>say('İlerleme kaydedilemedi.'));
 }
-function layout(){
-  io?.disconnect();$('pages').textContent='';
-  const w=$('wrap').clientWidth*zoom,start=book.page;
-  io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?draw(e.target,w):clear(e.target)),{root:$('wrap'),rootMargin:'800px 0px'});
-  for(let n=1;n<=book.total;n++){
-    const d=document.createElement('div');d.className='pg';d.dataset.n=n;
-    d.style.width=w+'px';d.style.height=w*ratio+'px';
-    $('pages').append(d);
-  }
-  go(start);[...$('pages').children].forEach(d=>io.observe(d));
-}
-function clear(d){d.dataset.on='';d.textContent=''}
-async function draw(d,w){
-  if(d.dataset.on||!doc)return;
-  const t=String(Math.random());d.dataset.on=t;
-  try{
-    const pg=await doc.getPage(+d.dataset.n);
-    const v=pg.getViewport({scale:w/pg.getViewport({scale:1}).width}),r=Math.min(devicePixelRatio||1,2,2500/w);
-    const c=document.createElement('canvas');c.width=v.width*r;c.height=v.height*r;c.style.width='100%';
-    await pg.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;
-    if(d.dataset.on===t){d.style.height=v.height+'px';d.replaceChildren(c)}
-  }catch(x){if(d.dataset.on===t)d.dataset.on=''}
-}
 function mark(p){
-  $('page').value=p;
+  $('page').value=p;$('prog').firstChild.style.width=p/book.total*100+'%';
+  $('prev').disabled=p<=1;$('next').disabled=p>=book.total;
   if(p===book.page)return;
   book.page=p;book.last=Date.now();
   clearTimeout(timer);timer=setTimeout(save,800);
 }
+function layout(){
+  io?.disconnect();
+  $('asText').setAttribute('aria-pressed',textMode);$('asPage').setAttribute('aria-pressed',!textMode);
+  showPct();
+  if(textMode)return showText(book.page);
+  const start=book.page,all=document.createDocumentFragment();
+  setWidth();
+  io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?draw(e.target):clear(e.target)),{root:$('wrap'),rootMargin:'800px 0px'});
+  for(let n=1;n<=book.total;n++){const d=document.createElement('div');d.className='pg';d.dataset.n=n;all.append(d)}
+  $('pages').replaceChildren(all);
+  go(start);
+  $('wrap').scrollLeft=(pageW-$('wrap').clientWidth)/2;
+  [...$('pages').children].forEach(d=>io.observe(d));
+}
+// %100: telefonda ekran genişliği, bilgisayarda en çok 900 piksel
+function setWidth(){
+  const s=getComputedStyle($('wrap'));
+  pageW=Math.min($('wrap').clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight),900)*zoom;
+  $('pages').style.setProperty('--w',pageW+'px');
+}
+function clear(d){d.dataset.on='';d.textContent=''}
+async function draw(d){
+  if(d.dataset.on||!doc)return;
+  const t=String(Math.random()),w=pageW;d.dataset.on=t;
+  try{
+    const pg=await doc.getPage(+d.dataset.n);
+    const v=pg.getViewport({scale:w/pg.getViewport({scale:1}).width}),r=Math.min(devicePixelRatio||1,2,(navigator.maxTouchPoints?2500:3400)/w);
+    const c=document.createElement('canvas');c.width=v.width*r;c.height=v.height*r;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;
+    if(d.dataset.on===t){d.style.setProperty('--r',v.height/v.width);d.replaceChildren(c)}
+  }catch(x){if(d.dataset.on===t)d.dataset.on=''}
+}
 function go(n){
   if(!doc)return;
-  const p=Math.min(Math.max(1,n|0),book.total),d=$('pages').children[p-1];
-  $('wrap').scrollTop=d.offsetTop;mark(p);
+  if(textMode)return showText(n);
+  const p=clamp(n|0,1,book.total);
+  $('wrap').scrollTop=$('pages').children[p-1].offsetTop;mark(p);
 }
 $('wrap').onscroll=()=>{
-  if(!doc)return;
+  if(!doc||textMode)return;
   const w=$('wrap'),y=w.scrollTop+w.clientHeight/3,l=$('pages').children;
   let lo=0,hi=l.length-1;
   while(lo<hi){const m=Math.ceil((lo+hi)/2);if(l[m].offsetTop<=y)lo=m;else hi=m-1}
   mark(lo+1);
 };
 $('page').onchange=e=>go(+e.target.value);
-$('in').onclick=()=>{zoom=Math.min(3,zoom+.25);layout()};
-$('out').onclick=()=>{zoom=Math.max(.5,zoom-.25);layout()};
-function setFull(on){$('reader').classList.toggle('full',on);$('exit').hidden=!on}
-$('full').onclick=()=>{setFull(true);document.documentElement.requestFullscreen?.().catch(()=>{})};
-$('exit').onclick=()=>{setFull(false);if(document.fullscreenElement)document.exitFullscreen()};
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setFull(false)});
-function paint(){
-  const l=$('light').value,m=$('mode').value;
-  $('pages').style.filter=`brightness(${l}%) ${m}`;
-  try{localStorage.setItem('isik',l);localStorage.setItem('mod',m)}catch(x){}
-}
-try{$('light').value=localStorage.getItem('isik')||100;$('mode').value=localStorage.getItem('mod')||''}catch(x){}
-$('light').oninput=$('mode').onchange=paint;paint();
-$('back').onclick=()=>{save();io?.disconnect();doc.destroy();doc=book=null;$('pages').textContent='';$('reader').style.display='';chain.then(load);$('home').style.display=''};
-addEventListener('visibilitychange',()=>{if(document.hidden&&timer)save()});
-async function enter(user){
-  uid=user.id;$('login').hidden=true;$('add').hidden=false;say('Kitapların yükleniyor…');
-  try{await load()}catch(x){say('Kitaplar alınamadı: '+x.message)}
-}
-$('login').onsubmit=async e=>{
-  e.preventDefault();
-  const {data,error}=await sb.auth.signInWithPassword({email:$('mail').value,password:$('pw').value});
-  if(error)say('Giriş yapılamadı: '+error.message);else enter(data.user);
-};
-(async()=>{
-  if(SUPABASE_URL.startsWith('BURAYA'))return say('Kurulum eksik: dosyadaki Supabase adresini ve anahtarını doldur.');
-  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const {data}=await sb.auth.getSession();
-  if(data.session)enter(data.session.user);else $('login').hidden=false;
-})();
-</script>
-  
-<style>
-#pages .pg.txt{width:auto;height:auto;max-width:720px;color:#14282a;padding:20px 18px 80px;line-height:1.7;font-family:Literata,Georgia,serif;overflow-wrap:break-word}
-.txt p{margin:0 0 1em}
-.txt h3{margin:1.4em 0 .5em;font-size:1.25em;line-height:1.3}
-.txt nav{display:flex;justify-content:space-between;font-size:16px}
-</style>
-<script>
-let textMode=true,size=20;
-try{size=+localStorage.getItem('punto')||20;textMode=localStorage.getItem('gorunum')!=='sayfa'}catch(x){}
-const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}};
-const viewBtn=document.createElement('button');
-$('full').before(viewBtn);
+$('prev').onclick=()=>go(book.page-1);
+$('next').onclick=()=>go(book.page+1);
 
 // PDF'teki satırları başlık ve paragraflara ayırır
 async function paragraphs(n){
@@ -278,41 +338,137 @@ async function paragraphs(n){
   return out;
 }
 async function showText(n){
-  const p=Math.min(Math.max(1,n|0),book.total),d=doc,box=document.createElement('div');
+  const p=clamp(n|0,1,book.total),d=doc,box=document.createElement('div');
   box.className='pg txt';box.style.fontSize=size+'px';
   $('pages').replaceChildren(box);$('wrap').scrollTop=0;mark(p);
   let list;
   try{list=await paragraphs(p)}catch(x){list=[{text:'Bu sayfanın yazısı okunamadı.'}]}
   if(doc!==d||!box.isConnected)return;
-  if(!list.length)list=[{text:'Bu sayfada okunabilir yazı yok (resim ya da taranmış sayfa olabilir). “Sayfa görünümü” ile aslına bakabilirsin.'}];
+  if(!list.length)list=[{text:'Bu sayfada okunabilir yazı yok (resim ya da taranmış sayfa olabilir). “Görünüm” düğmesinden “Sayfa”yı seçerek aslına bakabilirsin.'}];
   for(const b of list){const e=document.createElement(b.head?'h3':'p');e.textContent=b.text;box.append(e)}
   const nav=document.createElement('nav');
   for(const [label,to] of [['Önceki sayfa',p-1],['Sonraki sayfa',p+1]]){
-    const b=document.createElement('button');b.textContent=label;b.disabled=to<1||to>book.total;b.onclick=()=>showText(to);nav.append(b);
+    const b=document.createElement('button');b.textContent=label;b.disabled=to<1||to>book.total;b.onclick=()=>{showText(to);$('wrap').focus({preventScroll:true})};nav.append(b);
   }
   box.append(nav);
 }
 
-const pageLayout=layout,pageGo=go,pageScroll=$('wrap').onscroll;
-layout=function(){
-  viewBtn.textContent=textMode?'Sayfa görünümü':'Yazı görünümü';
-  if(!textMode)return pageLayout();
-  io?.disconnect();showText(book.page);
-};
-go=function(n){
-  if(!doc)return;
-  textMode?showText(n):pageGo(n);
-};
-$('wrap').onscroll=()=>{if(!textMode)pageScroll()};
-function scale(step){
-  if(!doc)return;
-  if(!textMode){zoom=Math.min(3,Math.max(.5,zoom+step*.25));return layout()}
-  size=Math.min(40,Math.max(14,size+step*2));keep('punto',size);
-  const box=$('pages').firstChild;if(box)box.style.fontSize=size+'px';
+/* ---------- Büyütme ve küçültme ---------- */
+function showPct(){$('pct').textContent='%'+Math.round((textMode?size/20:zoom)*100)}
+// change() boyutu değiştirir; (x,y) altındaki yer ekranda aynı noktada kalır
+function hold(change,x,y){
+  const w=$('wrap'),r=w.getBoundingClientRect();
+  x??=r.left+r.width/2;y??=r.top+r.height/3;
+  const el=document.elementFromPoint(x,y)?.closest('#pages .txt>*,#pages .pg:not(.txt)')||(textMode?null:$('pages').children[book.page-1]);
+  const a=el?.getBoundingClientRect();
+  change();
+  if(!a)return;
+  const b=el.getBoundingClientRect();
+  w.scrollTop+=b.top+(y-a.top)/a.height*b.height-y;
+  w.scrollLeft+=b.left+(x-a.left)/a.width*b.width-x;
 }
-$('in').onclick=()=>scale(1);
-$('out').onclick=()=>scale(-1);
-viewBtn.onclick=()=>{if(!doc)return;textMode=!textMode;keep('gorunum',textMode?'yazi':'sayfa');layout()};
+// Yeni boyutta sayfaları yeniden, net olarak çiz (eski görüntü o ana kadar durur)
+function redraw(){
+  clearTimeout(sharpen);
+  sharpen=setTimeout(()=>{if(doc&&!textMode)for(const d of $('pages').children)if(d.dataset.on){d.dataset.on='';draw(d)}},180);
+}
+function setZoom(v,x,y){
+  if(!doc)return;
+  if(textMode){
+    v=clamp(v,14,48);if(v===size)return;
+    size=v;keep('punto',Math.round(v));
+    hold(()=>{const box=$('pages').firstChild;if(box)box.style.fontSize=size+'px'},x,y);
+  }else{
+    v=clamp(v,.4,3);if(v===zoom)return;
+    zoom=v;hold(setWidth,x,y);redraw();
+  }
+  showPct();
+}
+const now=()=>textMode?size:zoom;
+const step=s=>textMode?setZoom(Math.round(size/2)*2+s*2):setZoom(Math.round(zoom*4)/4+s*.25);
+const normal=()=>setZoom(textMode?20:1);
+$('in').onclick=()=>step(1);
+$('out').onclick=()=>step(-1);
+$('pct').onclick=normal;
+// Bilgisayar: Ctrl + fare tekerleği ve dokunmatik yüzeyde iki parmakla kıstırma
+let pull=0,at=null;
+$('reader').addEventListener('wheel',e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
+  e.preventDefault();
+  const first=!at;
+  pull+=clamp(e.deltaMode?e.deltaY*16:e.deltaY,-15,15);at=[e.clientX,e.clientY];
+  if(first)requestAnimationFrame(()=>{setZoom(now()*Math.exp(-pull*.01),...at);pull=0;at=null});
+},{passive:false});
+// Mac'te Safari kıstırmayı ayrı bir olayla bildirir; telefonda kendi kıstırması çalışmaya devam eder
+if(!('ontouchstart' in window)){
+  let from=1;
+  $('reader').addEventListener('gesturestart',e=>{e.preventDefault();from=now()});
+  $('reader').addEventListener('gesturechange',e=>{e.preventDefault();setZoom(from*e.scale,e.clientX,e.clientY)});
+}
+// Pencere boyu değişince ya da tam ekrana geçince sayfayı yeniden sığdır
+let lastW=0;
+new ResizeObserver(()=>{
+  const w=$('wrap').clientWidth;
+  if(!w||w===lastW)return;lastW=w;
+  if(doc&&!textMode&&$('pages').firstChild){const old=pageW;hold(setWidth);if(pageW!==old)redraw()}
+}).observe($('wrap'));
+addEventListener('keydown',e=>{
+  if(!doc)return;
+  if((e.ctrlKey||e.metaKey)&&!e.altKey){
+    const f={'+':()=>step(1),'=':()=>step(1),'-':()=>step(-1),'0':normal}[e.key];
+    if(f){e.preventDefault();f()}
+    return;
+  }
+  if(e.key==='Escape'){if(!$('look').hidden){openLook(false);$('lookBtn').focus()}else if($('reader').classList.contains('full'))$('exit').click();return}
+  if(e.altKey||e.shiftKey||e.target.tagName==='INPUT'||(!textMode&&pageW>$('wrap').clientWidth))return;
+  const d={ArrowLeft:-1,ArrowRight:1}[e.key],p=book.page+d;
+  if(d&&p>=1&&p<=book.total){e.preventDefault();go(p)}
+});
+
+/* ---------- Tam ekran ve görünüm ---------- */
+function setFull(on){$('reader').classList.toggle('full',on);$('exit').hidden=!on;if(on)openLook(false)}
+$('full').onclick=()=>{setFull(true);document.documentElement.requestFullscreen?.().catch(()=>{});$('wrap').focus({preventScroll:true})};
+$('exit').onclick=()=>{setFull(false);if(document.fullscreenElement)document.exitFullscreen()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setFull(false)});
+function openLook(on){$('look').hidden=!on;$('lookBtn').setAttribute('aria-expanded',on)}
+$('lookBtn').onclick=()=>openLook($('look').hidden);
+addEventListener('pointerdown',e=>{if(!e.target.closest('#look,#lookBtn'))openLook(false)});
+function view(text){if(!doc||text===textMode)return;textMode=text;keep('gorunum',text?'yazi':'sayfa');layout()}
+$('asText').onclick=()=>view(true);
+$('asPage').onclick=()=>view(false);
+// eski sürümün kaydettiği renk seçimleri de tanınır
+const MODES={gunduz:'',sepya:'sepia(.6)',gece:'invert(.9) hue-rotate(180deg)'};
+let mode='gunduz';
+try{$('light').value=localStorage.getItem('isik')||100;const m=localStorage.getItem('mod')||'';mode=Object.keys(MODES).find(k=>MODES[k]===m)||'gunduz'}catch(x){}
+function paint(){
+  const l=$('light').value;
+  $('reader').dataset.mode=mode;
+  $('pages').style.filter=[l<100?`brightness(${l}%)`:'',mode==='gece'?MODES.gece:''].join(' ').trim()||'none';
+  for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.k===mode);
+  keep('isik',l);keep('mod',MODES[mode]);
+}
+$('light').oninput=paint;
+$('modes').onclick=e=>{const k=e.target.dataset.k;if(k){mode=k;paint()}};
+paint();
+$('back').onclick=()=>{openLook(false);clearTimeout(sharpen);save();io?.disconnect();doc.destroy();doc=book=null;$('pages').textContent='';$('reader').style.display='';chain.then(load).catch(()=>say('Kitaplar yenilenemedi. Bağlantını kontrol et.'));$('home').style.display=''};
+addEventListener('visibilitychange',()=>{if(document.hidden&&timer)save()});
+
+/* ---------- Giriş ---------- */
+async function enter(user){
+  uid=user.id;$('login').hidden=true;$('add').hidden=false;say('Kitapların yükleniyor…');
+  try{await load()}catch(x){say('Kitaplar alınamadı: '+x.message)}
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault();
+  const {data,error}=await sb.auth.signInWithPassword({email:$('mail').value,password:$('pw').value});
+  if(error)say('Giriş yapılamadı: '+error.message);else enter(data.user);
+};
+(async()=>{
+  if(SUPABASE_URL.startsWith('BURAYA'))return say('Kurulum eksik: dosyadaki Supabase adresini ve anahtarını doldur.');
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data}=await sb.auth.getSession();
+  if(data.session)enter(data.session.user);else $('login').hidden=false;
+})();
 </script>
 </body>
 </html>
